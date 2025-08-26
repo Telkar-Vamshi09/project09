@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legends of the World Forest - Game Design</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .map-cell {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 1px solid #4a5568;
+            transition: all 0.2s;
+        }
+        .map-cell:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .character-card:hover, .animal-card:hover, 
+        .vehicle-card:hover, .weapon-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        #map-container {
+            perspective: 1000px;
+        }
+        #game-map {
+            transform-style: preserve-3d;
+            transform: rotateX(5deg);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="mb-12 text-center">
+            <h1 class="text-5xl font-bold mb-4 bg-gradient-to-r from-green-400 via-teal-500 to-blue-500 bg-clip-text text-transparent">
+                Legends of the World Forest
+            </h1>
+            <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                A mythical ancient forest adventure with legendary weapons, hidden treasures, and dangerous enemies
+            </p>
+        </header>
+
+        <!-- Overview Section -->
+        <section class="mb-16 bg-gray-800 rounded-xl p-6 shadow-lg">
+            <div class="flex flex-col md:flex-row gap-8">
+                <div class="md:w-2/3">
+                    <h2 class="text-3xl font-bold mb-4 text-teal-400">🌲 Game Overview</h2>
+                    <p class="mb-4 text-gray-300">
+                        Set in a mystical ancient forest, the player explores a vast and dangerous world in search of legendary weapons, hidden gold, and enchanted diamonds. 
+                    </p>
+                    <p class="mb-6 text-gray-300">
+                        The forest was once home to powerful civilizations, now lost and guarded by ancient beasts, rival explorers, and cursed warlords.
+                    </p>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-gray-700 p-4 rounded-lg text-center">
+                            <i class="fas fa-map-marked-alt text-3xl text-blue-400 mb-2"></i>
+                            <h3 class="font-bold">Tile-Based Map</h3>
+                        </div>
+                        <div class="bg-gray-700 p-4 rounded-lg text-center">
+                            <i class="fas fa-users text-3xl text-green-400 mb-2"></i>
+                            <h3 class="font-bold">Multiple Characters</h3>
+                        </div>
+                        <div class="bg-gray-700 p-4 rounded-lg text-center">
+                            <i class="fas fa-paw text-3xl text-yellow-400 mb-2"></i>
+                            <h3 class="font-bold">Animals System</h3>
+                        </div>
+                        <div class="bg-gray-700 p-4 rounded-lg text-center">
+                            <i class="fas fa-car text-3xl text-red-400 mb-2"></i>
+                            <h3 class="font-bold">Vehicles</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="md:w-1/3 flex items-center justify-center">
+                    <img src="https://images.unsplash.com/photo-1476231682828-37e571bc172f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" 
+                         alt="Mystical Forest" 
+                         class="rounded-xl shadow-xl w-full h-auto object-cover">
+                </div>
+            </div>
+        </section>
+
+        <!-- Technologies -->
+        <section class="mb-16">
+            <h2 class="text-3xl font-bold mb-6 text-center text-blue-400">🧱 Technologies</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+                    <div class="flex items-center mb-4">
+                        <i class="fab fa-java text-4xl text-red-500 mr-4"></i>
+                        <h3 class="text-xl font-bold">Java</h3>
+                    </div>
+                    <p class="text-gray-300">Core game logic and systems implementation</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-paint-brush text-4xl text-purple-500 mr-4"></i>
+                        <h3 class="text-xl font-bold">JavaFX/Java 2D</h3>
+                    </div>
+                    <p class="text-gray-300">Rendering graphics, animations, and UI</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-project-diagram text-4xl text-green-500 mr-4"></i>
+                        <h3 class="text-xl font-bold">OOP Design</h3>
+                    </div>
+                    <p class="text-gray-300">Modular classes with inheritance and polymorphism</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tabs Navigation -->
+        <div class="mb-8 flex overflow-x-auto scrollbar-hide">
+            <button onclick="openTab('map')" class="tab-btn active px-6 py-3 bg-gray-800 rounded-t-lg font-medium flex items-center">
+                <i class="fas fa-map mr-2"></i> Map System
+            </button>
+            <button onclick="openTab('characters')" class="tab-btn px-6 py-3 bg-gray-700 rounded-t-lg font-medium flex items-center">
+                <i class="fas fa-users mr-2"></i> Characters
+            </button>
+            <button onclick="openTab('animals')" class="tab-btn px-6 py-3 bg-gray-700 rounded-t-lg font-medium flex items-center">
+                <i class="fas fa-paw mr-2"></i> Animals
+            </button>
+            <button onclick="openTab('vehicles')" class="tab-btn px-6 py-3 bg-gray-700 rounded-t-lg font-medium flex items-center">
+                <i class="fas fa-car mr-2"></i> Vehicles
+            </button>
+            <button onclick="openTab('weapons')" class="tab-btn px-6 py-3 bg-gray-700 rounded-t-lg font-medium flex items-center">
+                <i class="fas fa-gun mr-2"></i> Weapons
+            </button>
+            <button onclick="openTab('animations')" class="tab-btn px-6 py-3 bg-gray-700 rounded-t-lg font-medium flex items-center">
+                <i class="fas fa-film mr-2"></i> Animations
+            </button>
+        </div>
+
+        <!-- Map System Tab -->
+        <div id="map" class="tab-content active">
+            <section class="mb-12">
+                <h2 class="text-3xl font-bold mb-6 text-teal-400">🗺️ Map System</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">Map Structure</h3>
+                        <p class="mb-6 text-gray-300">
+                            The game world is built as a 2D tile-based grid with different biomes including Forest, River, Ruins, Mountain, and Caves.
+                        </p>
+                        
+                        <div id="map-container" class="mb-8">
+                            <h4 class="font-bold mb-3">Interactive Map Preview</h4>
+                            <div id="game-map" class="grid grid-cols-6 gap-0 w-max mx-auto">
+                                <!-- Map cells will be generated by JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-800 p-4 rounded-lg mb-6">
+                            <h4 class="font-bold mb-2">Map Symbols Legend</h4>
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                                <div class="flex items-center"><span class="map-cell bg-green-900 mr-2">F</span> Forest</div>
+                                <div class="flex items-center"><span class="map-cell bg-yellow-800 mr-2">R</span> Ruins</div>
+                                <div class="flex items-center"><span class="map-cell bg-blue-600 mr-2">W</span> Water</div>
+                                <div class="flex items-center"><span class="map-cell bg-gray-700 mr-2">C</span> Cave</div>
+                                <div class="flex items-center"><span class="map-cell bg-gray-500 mr-2">M</span> Mountain</div>
+                                <div class="flex items-center"><span class="map-cell bg-purple-600 mr-2">P</span> Player</div>
+                                <div class="flex items-center"><span class="map-cell bg-red-600 mr-2">E</span> Enemy</div>
+                                <div class="flex items-center"><span class="map-cell bg-yellow-400 text-gray-900 mr-2">G</span> Gold</div>
+                                <div class="flex items-center"><span class="map-cell bg-orange-500 mr-2">A</span> Animal</div>
+                                <div class="flex items-center"><span class="map-cell bg-red-800 mr-2">B</span> Boss</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">Map Code Example</h3>
+                        <pre class="bg-gray-800 p-4 rounded-lg overflow-x-auto text-gray-300 mb-6">
+<code>// Java 2D array representing the game map
+char[][] map = {
+    {'F','F','F','R','R','C'},
+    {'F','P',' ','W','W','C'},
+    {'F',' ','E',' ',' ','C'},
+    {'F',' ',' ','G','A','C'},
+    {'M','M',' ','B',' ','C'},
+    {'F','F','F','F','F','C'}
+};
+
+// Map loading from file
+public void loadMap(String filename) {
+    try (BufferedReader br = new BufferedReader(new FileReader(filename))) {
+        String line;
+        while ((line = br.readLine()) != null) {
+            // Process each line of the map file
+        }
+    } catch (IOException e) {
+        e.printStackTrace();
+    }
+}</code></pre>
+
+                        <h3 class="text-xl font-bold mb-4">Biome Features</h3>
+                        <div class="space-y-4">
+                            <div class="bg-gray-800 p-4 rounded-lg">
+                                <h4 class="font-bold text-green-400 mb-2">Forest Biome</h4>
+                                <p class="text-gray-300">Dense vegetation that slows movement but provides cover from enemies.</p>
+                            </div>
+                            <div class="bg-gray-800 p-4 rounded-lg">
+                                <h4 class="font-bold text-blue-400 mb-2">River Biome</h4>
+                                <p class="text-gray-300">Requires a boat to cross, contains fishing spots for resources.</p>
+                            </div>
+                            <div class="bg-gray-800 p-4 rounded-lg">
+                                <h4 class="font-bold text-yellow-600 mb-2">Ruins Biome</h4>
+                                <p class="text-gray-300">Ancient structures with hidden treasures and traps.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Characters Tab -->
+        <div id="characters" class="tab-content">
+            <section class="mb-12">
+                <h2 class="text-3xl font-bold mb-6 text-teal-400">👤 Characters</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Character Card 1 -->
+                    <div class="character-card bg-gray-800 rounded-xl p-6 shadow-lg transition-all duration-300">
+                        <div class="w-20 h-20 bg-purple-600 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl">
+                            <i class="fas fa-user-ninja"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-center mb-2">Arin</h3>
+                        <p class="text-gray-400 text-center mb-3">Main Explorer</p>
+                        <p class="text-gray-300 mb-4">Detects hidden treasure using ancient artifacts passed down through generations.</p>
+                        <div class="bg-gray-700 px-3 py-1 rounded-full text-sm w-max mx-auto">HP: 100</div>
+                    </div>
+                    
+                    <!-- Character Card 2 -->
+                    <div class="character-card bg-gray-800 rounded-xl p-6 shadow-lg transition-all duration-300">
+                        <div class="w-20 h-20 bg-red-600 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl">
+                            <i class="fas fa-user-secret"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-center mb-2">Kael</h3>
+                        <p class="text-gray-400 text-center mb-3">Enemy Mercenary</p>
+                        <p class="text-gray-300 mb-4">Fast dagger attacks and stealth movement. Appears randomly in forest areas.</p>
+                        <div class="bg-gray-700 px-3 py-1 rounded-full text-sm w-max mx-auto">HP: 80</div>
+                    </div>
+                    
+                    <!-- Character Card 3 -->
+                    <div class="character-card bg-gray-800 rounded-xl p-6 shadow-lg transition-all duration-300">
+                        <div class="w-20 h-20 bg-green-600 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-center mb-2">Eira</h3>
+                        <p class="text-gray-400 text-center mb-3">Forest Guardian</p>
+                        <p class="text-gray-300 mb-4">Can tame animals and communicate with forest spirits. Helps player in certain quests.</p>
+                        <div class="bg-gray-700 px-3 py-1 rounded-full text-sm w-max mx-auto">HP: 120</div>
+                    </div>
+                    
+                    <!-- Character Card 4 -->
+                    <div class="character-card bg-gray-800 rounded-xl p-6 shadow-lg transition-all duration-300">
+                        <div class="w-20 h-20 bg-yellow-600 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl">
+                            <i class="fas fa-skull"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-center mb-2">Zul the Warlord</h3>
+                        <p class="text-gray-400 text-center mb-3">Final Boss</p>
+                        <p class="text-gray-300 mb-4">Area damage attacks and summons minions. Cursed by ancient forest magic.</p>
+                        <div class="bg-gray-700 px-3 py-1 rounded-full text-sm w-max mx-auto">HP: 500</div>
+                    </div>
+                </div>
+                
+                <div class="mt-12 bg-gray-800 rounded-xl p-6">
+                    <h3 class="text-xl font-bold mb-4">Character Class Structure</h3>
+                    <pre class="bg-gray-700 p-4 rounded-lg overflow-x-auto text-gray-300">
+<code>class Character {
+    String name;
+    int health;
+    int x, y;
+    Image sprite;
+    
+    void move(int dx, int dy) {
+        // Movement logic
+        x += dx;
+        y += dy;
+    }
+    
+    void attack(Character target) {
+        // Combat logic
+        target.health -= calculateDamage();
+    }
+}
+
+class Player extends Character {
+    Inventory inventory;
+    Vehicle currentVehicle;
+    List<Animal> companions;
+    
+    void useItem(Item item) {
+        // Item usage logic
+    }
+}
+
+class NPC extends Character {
+    String dialogue;
+    boolean isFriendly;
+    
+    void interact(Player player) {
+        // Dialogue and interaction logic
+    }
+}</code></pre>
+                </div>
+            </section>
+        </div>
+
+        <!-- Animals Tab -->
+        <div id="animals" class="tab-content">
+            <section class="mb-12">
+                <h2 class="text-3xl font-bold mb-6 text-teal-400">🐾 Animals</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Animal Card 1 -->
+                    <div class="animal-card bg-gray-800 rounded-xl p-6 shadow-lg transition-all duration-300">
+                        <div class="flex items-start">
+                            <div class="w-16 h-16 bg-red-900 rounded-full mr-4 flex items-center justify-center text-2xl">
+                                <i class="fas fa-wolf-pack-battalion"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-1">Wolf Pack</h3>
+                                <span class="inline-block bg-red-600 text-xs px-2 py-1 rounded-full mb-2">Hostile</span>
+                                <p class="text-gray-300">Travels in groups of 3-5. Fast attacks but low individual health. Howls alert other enemies.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Animal Card 2 -->
+                    <div class="animal-card bg-gray-800 rounded-xl p-6 shadow-lg transition-all duration-300">
+                        <div class="flex items-start">
+                            <div class="w-16 h-16 bg-blue-900 rounded-full mr-4 flex items-center justify-center text-2xl">
+                                <i class="fas fa-dove"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-1">Falcon</h3>
+                                <span class="inline-block bg-green-600 text-xs px-2 py-1 rounded-full mb-2">Friendly</span>
+                                <p class="text-gray-300">Can be tamed to provide scouting vision. Reveals hidden paths and traps in nearby areas.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Animal Card 3 -->
+                    <div class="animal-card bg-gray-800 rounded-xl p-6 shadow-lg transition-all duration-300">
+                        <div class="flex items-start">
+                            <div class="w-16 h-16 bg-brown-900 rounded-full mr-4 flex items-center justify-center text-2xl">
+                                <i class="fas fa-paw"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-1">Bear</h3>
+                                <span class="inline-block bg-red-600 text-xs px-2 py-1 rounded-full mb-2">Hostile</span>
+                                <p class="text-gray-300">Slow movement but heavy damage. Attacks with swipes that can stun the player.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Animal Card 4 -->
+                    <div class="animal-card bg-gray-800 rounded-xl p-6 shadow-lg transition-all duration-300">
+                        <div class="flex items-start">
+                            <div class="w-16 h-16 bg-gray-600 rounded-full mr-4 flex items-center justify-center text-2xl">
+                                <i class="fas fa-elephant"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-1">Elephant</h3>
+                                <span class="inline-block bg-yellow-600 text-xs px-2 py-1 rounded-full mb-2">Rideable</span>
+                                <p class="text-gray-300">Can be tamed to smash through obstacles and enemies. Carries heavy loads of items.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 bg-gray-800 rounded-xl p-6">
+                    <h3 class="text-xl font-bold mb-4">Animal Behavior Code</h3>
+                    <pre class="bg-gray-700 p-4 rounded-lg overflow-x-auto text-gray-300">
+<code>class Animal {
+    String name;
+    boolean isHostile;
+    int health;
+    int damage;
+    
+    void updateBehavior(Player player) {
+        if (isHostile && isPlayerNearby(player)) {
+            chasePlayer(player);
+            if (inAttackRange(player)) {
+                attack(player);
+            }
+        }
+    }
+    
+    void tame(Player player) {
+        if (player.hasTamingItem() && !isHostile) {
+            becomeCompanion(player);
+        }
+    }
+}
+
+class Wolf extends Animal {
+    Pack pack; // Reference to other wolves
+    
+    @Override
+    void attack(Player player) {
+        // Wolves get pack bonus damage
+        player.takeDamage(damage + pack.size() * 2);
+    }
+}</code></pre>
+                </div>
+            </section>
+        </div>
+
+        <!-- Vehicles Tab -->
+        <div id="vehicles" class="tab-content">
+            <section class="mb-12">
+                <h2 class="text-3xl font-bold mb-6 text-teal-400">🚗 Vehicles</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Vehicle Card 1 -->
+                    <div class="vehicle-card bg-gray-800 rounded-xl p-6 shadow-lg transition-all duration-300">
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="w-full md:w-1/3 flex justify-center">
+                                <div class="w-24 h-24 bg-yellow-800 rounded-full flex items-center justify-center text-4xl">
+                                    <i class="fas fa-jeep"></i>
+                                </div>
+                            </div>
+                            <div class="w-full md:w-2/3">
+                                <h3 class="text-xl font-bold mb-2">Forest Jeep</h3>
+                                <div class="flex items-center mb-3">
+                                    <span class="bg-gray-700 px-2 py-1 rounded-full text-sm mr-2">Ruins</span>
+                                    <span class="text-gray-400">Unlock Zone</span>
+                                </div>
+                                <p class="text-gray-300 mb-4">Medium speed vehicle that can hold extra items. Can traverse most terrain except deep water.</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="bg-blue-900 px-2 py-1 rounded-full text-xs">Speed: 3</span>
+                                    <span class="bg-green-900 px-2 py-1 rounded-full text-xs">Storage: +5 slots</span>
+                                    <span class="bg-red-900 px-2 py-1 rounded-full text-xs">Cannot cross water</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Vehicle Card 2 -->
+                    <div class="vehicle-card bg-gray-800 rounded-xl p-6 shadow-lg transition-all duration-300">
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="w-full md:w-1/3 flex justify-center">
+                                <div class="w-24 h-24 bg-blue-800 rounded-full flex items-center justify-center text-4xl">
+                                    <i class="fas fa-parachute-box"></i>
+                                </div>
+                            </div>
+                            <div class="w-full md:w-2/3">
+                                <h3 class="text-xl font-bold mb-2">Glider</h3>
+                                <div class="flex items-center mb-3">
+                                    <span class="bg-gray-700 px-2 py-1 rounded-full text-sm mr-2">Mountains</span>
+                                    <span class="text-gray-400">Unlock Zone</span>
+                                </div>
+                                <p class="text-gray-300 mb-4">Allows crossing cliffs or gaps. Requires high ground to launch. Limited flight duration.</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="bg-blue-900 px-2 py-1 rounded-full text-xs">Speed: 5</span>
+                                    <span class="bg-purple-900 px-2 py-1 rounded-full text-xs">Flight Duration: 10s</span>
+                                    <span class="bg-yellow-900 px-2 py-1 rounded-full text-xs">Requires launch point</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Vehicle Card 3 -->
+                    <div class="vehicle-card bg-gray-800 rounded-xl p-6 shadow-lg transition-all duration-300">
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="w-full md:w-1/3 flex justify-center">
+                                <div class="w-24 h-24 bg-blue-600 rounded-full flex items-center justify-center text-4xl">
+                                    <i class="fas fa-ship"></i>
+                                </div>
+                            </div>
+                            <div class="w-full md:w-2/3">
+                                <h3 class="text-xl font-bold mb-2">Boat</h3>
+                                <div class="flex items-center mb-3">
+                                    <span class="bg-gray-700 px-2 py-1 rounded-full text-sm mr-2">River</span>
+                                    <span class="text-gray-400">Unlock Zone</span>
+                                </div>
+                                <p class="text-gray-300 mb-4">Required to cross water bodies. Can fish while aboard. Slower movement speed.</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="bg-blue-900 px-2 py-1 rounded-full text-xs">Speed: 2</span>
+                                    <span class="bg-green-900 px-2 py-1 rounded-full text-xs">Fishing possible</span>
+                                    <span class="bg-teal-900 px-2 py-1 rounded-full text-xs">Water only</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Vehicle Card 4 -->
+                    <div class="vehicle-card bg-gray-800 rounded-xl p-6 shadow-lg transition-all duration-300">
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="w-full md:w-1/3 flex justify-center">
+                                <div class="w-24 h-24 bg-gray-600 rounded-full flex items-center justify-center text-4xl">
+                                    <i class="fas fa-elephant"></i>
+                                </div>
+                            </div>
+                            <div class="w-full md:w-2/3">
+                                <h3 class="text-xl font-bold mb-2">War Elephant</h3>
+                                <div class="flex items-center mb-3">
+                                    <span class="bg-gray-700 px-2 py-1 rounded-full text-sm mr-2">Jungle</span>
+                                    <span class="text-gray-400">Unlock Zone</span>
+                                </div>
+                                <p class="text-gray-300 mb-4">Powerful mount that can crush enemies and obstacles. Slow but extremely durable.</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="bg-blue-900 px-2 py-1 rounded-full text-xs">Speed: 1</span>
+                                    <span class="bg-red-900 px-2 py-1 rounded-full text-xs">Damage: High</span>
+                                    <span class="bg-gray-900 px-2 py-1 rounded-full text-xs">HP: 300</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 bg-gray-800 rounded-xl p-6">
+                    <h3 class="text-xl font-bold mb-4">Vehicle Class Structure</h3>
+                    <pre class="bg-gray-700 p-4 rounded-lg overflow-x-auto text-gray-300">
+<code>abstract class Vehicle {
+    protected String name;
+    protected int speed;
+    protected boolean canCrossWater;
+    protected int storageCapacity;
+    
+    public abstract void move(int dx, int dy);
+    
+    public boolean canAccess(Terrain terrain) {
+        if (terrain == Terrain.WATER) {
+            return canCrossWater;
+        }
+        return true;
+    }
+}
+
+class Boat extends Vehicle {
+    public Boat() {
+        name = "Boat";
+        speed = 2;
+        canCrossWater = true;
+        storageCapacity = 3;
+    }
+    
+    @Override
+    public void move(int dx, int dy) {
+        // Boat-specific movement logic
+        if (currentTerrain == Terrain.WATER) {
+            // Normal movement
+        } else {
+            // Cannot move
+        }
+    }
+    
+    public void fish() {
+        // Unique boat fishing ability
+    }
+}</code></pre>
+                </div>
+            </section>
+        </div>
+
+        <!-- Weapons Tab -->
+        <div id="weapons" class="tab-content">
+            <section class="mb-12">
+                <h2 class="text-3xl font-bold mb-6 text-teal-400">⚔️ Weapons</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Weapon Card 1 -->
+                    <div class="weapon-card bg-gray-800 rounded-xl p-6 shadow-lg transition-all duration-300">
+                        <div class="flex items-start mb-4">
+                            <div class="w-16 h-16 bg-gray-700 rounded-lg mr-4 flex items-center justify-center text-3xl">
+                                <i class="fas fa-sword"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold">Ancient Sword</h3>
+                                <span class="inline-block bg-gray-700 px-2 py-1 rounded-full text-xs">Melee</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-300 mb-4">A balanced weapon with medium damage. Can be upgraded with runes found in ruins.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-red-900 px-2 py-1 rounded-full text-xs">Damage: 15</span>
+                            <span class="bg-blue-900 px-2 py-1 rounded-full text-xs">Speed: Normal</span>
+                            <span class="bg-yellow-900 px-2 py-1 rounded-full text-xs">Upgradeable</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Weapon Card 2 -->
+                    <div class="weapon-card bg-gray-800 rounded-xl p-6 shadow-lg transition-all duration-300">
+                        <div class="flex items-start mb-4">
+                            <div class="w-16 h-16 bg-red-900 rounded-lg mr-4 flex items-center justify-center text-3xl">
+                                <i class="fas fa-fire"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold">Flame Staff</h3>
+                                <span class="inline-block bg-purple-700 px-2 py-1 rounded-full text-xs">Magic</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-300 mb-4">Area of effect fire attack that burns enemies over time. Uses mana for each cast.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-red-900 px-2 py-1 rounded-full text-xs">Damage: 10 + burn</span>
+                            <span class="bg-orange-900 px-2 py-1 rounded-full text-xs">AoE Radius: 2 tiles</span>
+                            <span class="bg-blue-900 px-2 py-1 rounded-full text-xs">Mana Cost: 20</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Weapon Card 3 -->
+                    <div class="weapon-card bg-gray-800 rounded-xl p-6 shadow-lg transition-all duration-300">
+                        <div class="flex items-start mb-4">
+                            <div class="w-16 h-16 bg-gray-600 rounded-lg mr-4 flex items-center justify-center text-3xl">
+                                <i class="fas fa-bow-arrow"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold">Crossbow</h3>
+                                <span class="inline-block bg-green-700 px-2 py-1 rounded-full text-xs">Ranged</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-300 mb-4">Pierces enemy armor. Requires bolts as ammunition. Slower reload time but high damage.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-red-900 px-2 py-1 rounded-full text-xs">Damage: 25</span>
+                            <span class="bg-gray-900 px-2 py-1 rounded-full text-xs">Ammo: Bolts</span>
+                            <span class="bg-blue-900 px-2 py-1 rounded-full text-xs">Reload: Slow</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Weapon Card 4 -->
+                    <div class="weapon-card bg-gray-800 rounded-xl p-6 shadow-lg transition-all duration-300">
+                        <div class="flex items-start mb-4">
+                            <div class="w-16 h-16 bg-black rounded-lg mr-4 flex items-center justify-center text-3xl">
+                                <i class="fas fa-bomb"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold">Bombs</h3>
+                                <span class="inline-block bg-red-700 px-2 py-1 rounded-full text-xs">Throwable</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-300 mb-4">Deals area damage, useful for boss fights and breaking obstacles. Limited quantity.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-red-900 px-2 py-1 rounded-full text-xs">Damage: 40</span>
+                            <span class="bg-orange-900 px-2 py-1 rounded-full text-xs">AoE Radius: 3 tiles</span>
+                            <span class="bg-gray-900 px-2 py-1 rounded-full text-xs">Stack: 5 max</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 bg-gray-800 rounded-xl p-6">
+                    <h3 class="text-xl font-bold mb-4">Weapon System Code</h3>
+                    <pre class="bg-gray-700 p-4 rounded-lg overflow-x-auto text-gray-300">
+<code>abstract class Weapon {
+    protected String name;
+    protected int damage;
+    protected int range;
+    protected int cooldown;
+    
+    public abstract void attack(Entity target);
+    
+    public int calculateDamage(Entity target) {
+        // Base damage calculation
+        int finalDamage = damage;
+        
+        // Apply resistances/weaknesses
+        if (target.isWeakTo(this)) {
+            finalDamage *= 1.5;
+        }
+        
+        return finalDamage;
+    }
+}
+
+class RangedWeapon extends Weapon {
+    private int ammo;
+    private int maxAmmo;
+    
+    @Override
+    public void attack(Entity target) {
+        if (ammo > 0) {
+            target.takeDamage(calculateDamage(target));
+            ammo--;
+        }
+    }
+    
+    public void reload(int amount) {
+        ammo = Math.min(ammo + amount, maxAmmo);
+    }
+}
+
+class FlameStaff extends Weapon {
+    private int manaCost;
+    
+    @Override
+    public void attack(Entity target) {
+        // Flame staff has area effect
+        List<Entity> targets = getTargetsInRadius(target.getPosition(), 2);
+        for (Entity e : targets) {
+            e.takeDamage(damage);
+            e.applyStatusEffect(new BurnEffect(5, 3)); // 5 damage over 3 turns
+        }
+    }
+}</code></pre>
+                </div>
+            </section>
+        </div>
+
+        <!-- Animations Tab -->
+        <div id="animations" class="tab-content">
+            <section class="mb-12">
+                <h2 class="text-3xl font-bold mb-6 text-teal-400">🎞️ Animations</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">Animation Types</h3>
+                        <div class="space-y-4 mb-6">
+                            <div class="bg-gray-800 p-4 rounded-lg">
+                                <h4 class="font-bold text-blue-400 mb-2">Player Walk</h4>
+                                <p class="text-gray-300">4-frame looping animation showing walking cycle with dust particles.</p>
+                                <div class="mt-2 flex space-x-2">
+                                    <div class="w-12 h-12 bg-gray-700 rounded animate-pulse"></div>
+                                    <div class="w-12 h-12 bg-gray-600 rounded animate-pulse delay-75"></div>
+                                    <div class="w-12 h-12 bg-gray-700 rounded animate-pulse delay-150"></div>
+                                    <div class="w-12 h-12 bg-gray-600 rounded animate-pulse delay-200"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-800 p-4 rounded-lg">
+                                <h4 class="font-bold text-red-400 mb-2">Enemy Attack</h4>
+                                <p class="text-gray-300">Slashing or striking sprite sequence with hit effects.</p>
+                                <div class="mt-2 flex items-center space-x-2">
+                                    <div class="w-12 h-12 bg-red-800 rounded"></div>
+                                    <i class="fas fa-arrow-right text-gray-400"></i>
+                                    <div class="w-12 h-12 bg-red-700 rounded animate-bounce"></div>
+                                    <i class="fas fa-arrow-right text-gray-400"></i>
+                                    <div class="w-12 h-12 bg-red-900 rounded relative">
+                                        <div class="absolute inset-0 bg-yellow-500 opacity-50 animate-ping rounded"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-800 p-4 rounded-lg">
+                                <h4 class="font-bold text-yellow-400 mb-2">Explosion</h4>
+                                <p class="text-gray-300">Multi-frame fire/explosion effect with expanding radius.</p>
+                                <div class="mt-2 flex justify-center">
+                                    <div class="relative w-16 h-16">
+                                        <div class="absolute inset-0 bg-yellow-500 rounded-full animate-ping"></div>
+                                        <div class="absolute inset-2 bg-orange-600 rounded-full"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">Animation Code Examples</h3>
+                        <div class="bg-gray-800 rounded-xl p-6 mb-6">
+                            <h4 class="font-bold mb-3">JavaFX Timeline Animation</h4>
+                            <pre class="bg-gray-700 p-4 rounded-lg overflow-x-auto text-gray-300">
+<code>// Sprite animation using JavaFX Timeline
+Image[] walkFrames = loadFrames("player_walk.png", 4);
+ImageView spriteView = new ImageView(walkFrames[0]);
+
+Timeline walkAnimation = new Timeline(
+    new KeyFrame(Duration.millis(100), e -> {
+        currentFrame = (currentFrame + 1) % walkFrames.length;
+        spriteView.setImage(walkFrames[currentFrame]);
+    })
+);
+walkAnimation.setCycleCount(Animation.INDEFINITE);
+
+// Start animation when player moves
+player.setOnMove(() -> {
+    if (!walkAnimation.getStatus().equals(Animation.Status.RUNNING)) {
+        walkAnimation.play();
+    }
+});
+
+// Stop when movement ends
+player.setOnMoveEnd(() -> {
+    walkAnimation.stop();
+    spriteView.setImage(walkFrames[0]); // Reset to first frame
+});</code></pre>
+                        </div>
+                        
+                        <div class="bg-gray-800 rounded-xl p-6">
+                            <h4 class="font-bold mb-3">Particle Effect System</h4>
+                            <pre class="bg-gray-700 p-4 rounded-lg overflow-x-auto text-gray-300">
+<code>class Particle {
+    double x, y;
+    double vx, vy;
+    double lifetime;
+    Color color;
+    
+    void update(double dt) {
+        x += vx * dt;
+        y += vy * dt;
+        lifetime -= dt;
+    }
+}
+
+class ParticleSystem {
+    List<Particle> particles = new ArrayList<>();
+    
+    void emit(double x, double y, int count, Color color) {
+        Random rand = new Random();
+        for (int i = 0; i < count; i++) {
+            Particle p = new Particle();
+            p.x = x;
+            p.y = y;
+            p.vx = rand.nextDouble() * 2 - 1;
+            p.vy = rand.nextDouble() * -2;
+            p.lifetime = 0.5 + rand.nextDouble();
+            p.color = color;
+            particles.add(p);
+        }
+    }
+    
+    void update(double dt) {
+        Iterator<Particle> it = particles.iterator();
+        while (it.hasNext()) {
+            Particle p = it.next();
+            p.update(dt);
+            if (p.lifetime <= 0) {
+                it.remove();
+            }
+        }
+    }
+    
+    void render(GraphicsContext gc) {
+        for (Particle p : particles) {
+            gc.setFill(p.color);
+            gc.fillOval(p.x, p.y, 3, 3);
+        }
+    }
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Optional Features -->
+        <section class="mb-16 bg-gray-800 rounded-xl p-6 shadow-lg">
+            <h2 class="text-3xl font-bold mb-6 text-center text-purple-400">🧰 Optional Features</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-gray-700 p-4 rounded-lg">
+                    <div class="w-12 h-12 bg-gray-600 rounded-full flex items-center justify-center text-xl mb-3 mx-auto">
+                        <i class="fas fa-cloud"></i>
+                    </div>
+                    <h3 class="font-bold text-center mb-2">Fog of War</h3>
+                    <p class="text-gray-300 text-sm text-center">Hide unexplored map tiles to increase exploration challenge</p>
+                </div>
+                <div class="bg-gray-700 p-4 rounded-lg">
+                    <div class="w-12 h-12 bg-gray-600 rounded-full flex items-center justify-center text-xl mb-3 mx-auto">
+                        <i class="fas fa-hammer"></i>
+                    </div>
+                    <h3 class="font-bold text-center mb-2">Crafting System</h3>
+                    <p class="text-gray-300 text-sm text-center">Combine items to upgrade weapons and create new tools</p>
+                </div>
+                <div class="bg-gray-700 p-4 rounded-lg">
+                    <div class="w-12 h-12 bg-gray-600 rounded-full flex items-center justify-center text-xl mb-3 mx-auto">
+                        <i class="fas fa-save"></i>
+                    </div>
+                    <h3 class="font-bold text-center mb-2">Save/Load System</h3>
+                    <p class="text-gray-300 text-sm text-center">Save player progress in .dat or .json files</p>
+                </div>
+                <div class="bg-gray-700 p-4 rounded-lg">
+                    <div class="w-12 h-12 bg-gray-600 rounded-full flex items-center justify-center text-xl mb-3 mx-auto">
+                        <i class="fas fa-scroll"></i>
+                    </div>
+                    <h3 class="font-bold text-center mb-2">Quest System</h3>
+                    <p class="text-gray-300 text-sm text-center">Side quests from NPCs with unique rewards</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Development Suggestions -->
+        <section class="mb-16 bg-gray-800 rounded-xl p-6 shadow-lg">
+            <h2 class="text-3xl font-bold mb-6 text-center text-yellow-400">🚀 Development Roadmap</h2>
+            <div class="space-y-6 max-w-3xl mx-auto">
+                <div class="flex items-start">
+                    <div class="bg-yellow-600 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mr-4 mt-1">1</div>
+                    <div>
+                        <h3 class="font-bold text-lg mb-2">Core Map System</h3>
+                        <p class="text-gray-300">Implement 2D grid map with basic terrain types and player movement</p>
+                    </div>
+                </div>
+                <div class="flex items-start">
+                    <div class="bg-yellow-600 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mr-4 mt-1">2</div>
+                    <div>
+                        <h3 class="font-bold text-lg mb-2">Basic Combat</h3>
+                        <p class="text-gray-300">Add 1 enemy type and 1 weapon with simple attack mechanics</p>
+                    </div>
+                </div>
+                <div class="flex items-start">
+                    <div class="bg-yellow-600 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mr-4 mt-1">3</div>
+                    <div>
+                        <h3 class="font-bold text-lg mb-2">Inventory & Items</h3>
+                        <p class="text-gray-300">Implement inventory system for collecting gold, diamonds, and weapons</p>
+                    </div>
+                </div>
+                <div class="flex items-start">
+                    <div class="bg-yellow-600 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mr-4 mt-1">4</div>
+                    <div>
+                        <h3 class="font-bold text-lg mb-2">Advanced Features</h3>
+                        <p class="text-gray-300">Add vehicles, animals, animations, and special abilities</p>
+                    </div>
+                </div>
+                <div class="flex items-start">
+                    <div class="bg-yellow-600 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mr-4 mt-1">5</div>
+                    <div>
+                        <h3 class="font-bold text-lg mb-2">Polish & Optimization</h3>
+                        <p class="text-gray-300">Add sound effects, improve UI/UX, and optimize performance</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tools & Resources -->
+        <section class="mb-12">
+            <h2 class="text-3xl font-bold mb-6 text-center text-blue-400">🛠 Tools & Resources</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <a href="https://openjfx.io/" target="_blank" class="bg-gray-800 hover:bg-gray-700 p-6 rounded-xl shadow-lg transition-all duration-300">
+                    <div class="flex items-center mb-3">
+                        <i class="fab fa-java text-3xl text-red-500 mr-3"></i>
+                        <h3 class="text-xl font-bold">JavaFX</h3>
+                    </div>
+                    <p class="text-gray-300">For UI, Canvas rendering, and animation timelines</p>
+                </a>
+                <a href="https://www.mapeditor.org/" target="_blank" class="bg-gray-800 hover:bg-gray-700 p-6 rounded-xl shadow-lg transition-all duration-300">
+                    <div class="flex items-center mb-3">
+                        <i class="fas fa-map text-3xl text-green-500 mr-3"></i>
+                        <h3 class="text-xl font-bold">Tiled Map Editor</h3>
+                    </div>
+                    <p class="text-gray-300">Design .tmx maps with custom layers and properties</p>
+                </a>
+                <a href="https://www.piskelapp.com/" target="_blank" class="bg-gray-800 hover:bg-gray-700 p-6 rounded-xl shadow-lg transition-all duration-300">
+                    <div class="flex items-center mb-3">
+                        <i class="fas fa-pencil-alt text-3xl text-blue-400 mr-3"></i>
+                        <h3 class="text-xl font-bold">Piskel</h3>
+                    </div>
+                    <p class="text-gray-300">Create pixel art animations and sprite sheets</p>
+                </a>
+                <a href="https://kenney.nl/" target="_blank" class="bg-gray-800 hover:bg-gray-700 p-6 rounded-xl shadow-lg transition-all duration-300">
+                    <div class="flex items-center mb-3">
+                        <i class="fas fa-images text-3xl text-yellow-500 mr-3"></i>
+                        <h3 class="text-xl font-bold">Kenney.nl</h3>
+                    </div>
+                    <p class="text-gray-300">Free assets for tiles, characters, and vehicles</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-gray-400 py-8 border-t border-gray-800">
+            <p>Legends of the World Forest - Java Game Design Document</p>
+            <p class="mt-2">Created with HTML, CSS, JavaScript and TailwindCSS</p>
+        </footer>
+    </div>
+
+    <script>
+        // Generate the map grid
+        const mapGrid = [
+            ['F','F','F','R','R','C'],
+            ['F','P',' ','W','W','C'],
+            ['F',' ','E',' ',' ','C'],
+            ['F',' ',' ','G','A','C'],
+            ['M','M',' ','B',' ','C'],
+            ['F','F','F','F','F','C']
+        ];
+        
+        const gameMap = document.getElementById('game-map');
+        
+        mapGrid.forEach(row => {
+            row.forEach(cell => {
+                const cellDiv = document.createElement('div');
+                cellDiv.className = 'map-cell';
+                cellDiv.textContent = cell;
+                
+                // Set different colors based on cell type
+                switch(cell) {
+                    case 'F': cellDiv.classList.add('bg-green-900'); break;
+                    case 'R': cellDiv.classList.add('bg-yellow-800'); break;
+                    case 'W': cellDiv.classList.add('bg-blue-600'); break;
+                    case 'C': cellDiv.classList.add('bg-gray-700'); break;
+                    case 'M': cellDiv.classList.add('bg-gray-500'); break;
+                    case 'P': cellDiv.classList.add('bg-purple-600'); break;
+                    case 'E': cellDiv.classList.add('bg-red-600'); break;
+                    case 'G': cellDiv.classList.add('bg-yellow-400', 'text-gray-900'); break;
+                    case 'A': cellDiv.classList.add('bg-orange-500'); break;
+                    case 'B': cellDiv.classList.add('bg-red-800'); break;
+                    default: cellDiv.classList.add('bg-gray-800');
+                }
+                
+                gameMap.appendChild(cellDiv);
+            });
+        });
+        
+        // Tab functionality
+        function openTab(tabName) {
+            const tabContents = document.getElementsByClassName('tab-content');
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove('active');
+            }
+            
+            const tabButtons = document.getElementsByClassName('tab-btn');
+            for (let i = 0; i < tabButtons.length; i++) {
+                tabButtons[i].classList.remove('bg-gray-800');
+                tabButtons[i].classList.add('bg-gray-700');
+            }
+            
+            document.getElementById(tabName).classList.add('active');
+            event.currentTarget.classList.remove('bg-gray-700');
+            event.currentTarget.classList.add('bg-gray-800');
+        }
+        
+        // Add hover info for map cells
+        const mapCells = document.querySelectorAll('.map-cell');
+        mapCells.forEach(cell => {
+            cell.addEventListener('mouseenter', function() {
+                const type = this.textContent;
+                let info = '';
+                
+                switch(type) {
+                    case 'F': info = 'Forest'; break;
+                    case 'R': info = 'Ruins'; break;
+                    case 'W': info = 'Water'; break;
+                    case 'C': info = 'Cave'; break;
+                    case 'M': info = 'Mountain'; break;
+                    case 'P': info = 'Player Start'; break;
+                    case 'E': info = 'Enemy'; break;
+                    case 'G': info = 'Gold/Diamond'; break;
+                    case 'A': info = 'Animal'; break;
+                    case 'B': info = 'Boss'; break;
+                    default: info = 'Empty';
+                }
+                
+                const tooltip = document.createElement('div');
+                tooltip.className = 'absolute bg-gray-800 text-white px-3 py-1 rounded text-sm -mt-12';
+                tooltip.textContent = info;
+                this.appendChild(tooltip);
+                
+                setTimeout(() => {
+                    tooltip.classList.add('opacity-0');
+                }, 2000);
+                
+                setTimeout(() => {
+                    if (this.contains(tooltip)) {
+                        this.removeChild(tooltip);
+                    }
+                }, 2300);
+            });
+        });
+    </script>
+</body>
+</html>
